@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shoqëri — Klasa e parë</title>
+<meta name="claude:search" content="Aplikacion mësimor i ilustruar në gjuhën shqipe për klasën e parë, lënda Shoqëri. Me personazhe fëmijësh të vizatuar në SVG, mëson ndjenjat (gëzim, pikëllim, frikë, zemërim), dashurinë, shokun e mirë, veprimet e mira dhe lojërat. Ka kartela mësimore, kuize me skena të vizatuara, pyetje me gojë dhe një panel për prindin. An illustrated Albanian first-grade social studies learning game with hand-drawn SVG characters.">
+<style>
+  :root{
+    --bg1:#e3f3ff; --bg2:#e4f6ee; --bg3:#dfeaff;
+    --ink:#2b2340; --soft:#6f6388; --card:#fff;
+    --y:#ffc93c; --p:#ff7eb3; --b:#5bb8ff; --g:#4fd19b; --o:#ff9f5a; --v:#ab8bff;
+    --ok:#22b573; --no:#ff5a79;
+    --r:24px; --sh:0 5px 0 rgba(43,35,64,.09), 0 12px 26px rgba(43,35,64,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:"Trebuchet MS","Segoe UI",Verdana,system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(165deg,var(--bg1),var(--bg2) 48%,var(--bg3));background-attachment:fixed;min-height:100vh;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .wrap{max-width:580px;margin:0 auto;padding:12px 14px 80px}
+  button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+  svg{display:block;max-width:100%}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+  .top{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+  .top h1{font-size:20px;margin:0;line-height:1.15;flex:1}
+  .top small{display:block;font-weight:400;font-size:12px;color:var(--soft);margin-top:2px}
+  .stars{background:#fff;border-radius:999px;padding:8px 14px;font-weight:bold;font-size:15px;box-shadow:var(--sh);white-space:nowrap;display:flex;align-items:center;gap:5px}
+  .back{background:#fff;border-radius:999px;width:44px;height:44px;box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;flex:none}
+</style>
+<div class="top">
+  <button class="back" id="back" style="display:none" aria-label="Kthehu">
+    <svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" fill="none" stroke="#2b2340" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <h1 id="ttl">Shoqëri<small>Mëso dhe luaj — klasa e parë</small></h1>
+  <div class="stars"><span id="starCount">0</span>
+    <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ffc93c" stroke="#e8a900" stroke-width="1.2" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+
+<style>
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tile{background:var(--card);border-radius:var(--r);padding:12px 10px 14px;text-align:center;box-shadow:var(--sh);
+        transition:transform .12s;display:flex;flex-direction:column;gap:4px;align-items:center;overflow:hidden}
+  .tile:active{transform:scale(.96)}
+  .tile .pic{width:100%;aspect-ratio:320/200;border-radius:16px;overflow:hidden}
+  .tile .pic svg{width:100%;height:100%}
+  .tile .nm{font-weight:bold;font-size:15px;line-height:1.2}
+  .tile .dn{font-size:11.5px;color:var(--soft)}
+  .tile.wide{grid-column:1 / -1}
+  .tile.wide .pic{aspect-ratio:auto;height:126px;display:flex;align-items:center;justify-content:center;background:#eaf4ff}
+  .tile.wide .pic svg{height:126px;width:auto}
+  .hint{background:rgba(255,255,255,.78);border-radius:18px;padding:12px 14px;font-size:13px;color:var(--soft);margin-top:14px;line-height:1.55}
+</style>
+<div id="home">
+  <div class="grid" id="menu"></div>
+  <div class="hint">Shtyp një kuti dhe fillo. Së pari shiko figurat, pastaj luaj. Për çdo përgjigje të saktë fiton një yll.</div>
+</div>
+
+<style>
+  .screen{display:none}
+  .card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh);margin-bottom:12px}
+  .q{font-size:19px;font-weight:bold;line-height:1.35;text-align:center;margin-bottom:10px}
+  .stage{border-radius:18px;overflow:hidden;background:#f4f8ff;margin-bottom:12px}
+  .opts{display:grid;gap:10px}
+  .opts.two{grid-template-columns:1fr 1fr}
+  .opts.four{grid-template-columns:1fr 1fr}
+  .opt{background:#fff;border:3px solid #efe9f7;border-radius:18px;padding:10px 8px 12px;font-size:15.5px;font-weight:bold;
+       text-align:center;box-shadow:0 4px 0 rgba(43,35,64,.07);transition:transform .1s;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .opt:active{transform:translateY(2px)}
+  .opt.good{background:#dcfbe9;border-color:var(--ok);color:#117a4c}
+  .opt.bad{background:#ffe2e8;border-color:var(--no);color:#a81e3d}
+  .opt.dim{opacity:.45}
+  .fb{margin-top:12px;font-size:16px;font-weight:bold;text-align:center;min-height:24px}
+  .bar{height:10px;background:#fff;border-radius:999px;overflow:hidden;margin-bottom:12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--b));width:0;transition:width .35s}
+  .next{width:100%;background:linear-gradient(135deg,var(--v),var(--b));color:#fff;border-radius:18px;padding:15px;
+        font-size:17px;font-weight:bold;box-shadow:var(--sh)}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .shake{animation:shake .3s}
+  @keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  .pop{animation:pop .35s}
+</style>
+<div class="screen" id="quizScreen">
+  <div class="bar"><i id="prog"></i></div>
+  <div class="card">
+    <div class="q" id="qText"></div>
+    <div class="stage" id="qStage"></div>
+    <div class="opts" id="qOpts"></div>
+    <div class="fb" id="qFb"></div>
+  </div>
+  <button class="next" id="qNext" style="display:none">Vazhdo</button>
+</div>
+
+<style>
+  .lcard{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:12px;overflow:hidden}
+  .lcard .pic{background:#f4f8ff}
+  .lcard .txt{padding:13px 16px 16px}
+  .lcard h3{margin:0 0 4px;font-size:18px}
+  .lcard p{margin:0;font-size:14.5px;color:var(--soft);line-height:1.5}
+</style>
+<div class="screen" id="learnScreen">
+  <div id="learnList"></div>
+  <button class="next" id="learnGo">Tani luajmë!</button>
+</div>
+
+<style>
+  .oral{background:var(--card);border-radius:var(--r);padding:15px;box-shadow:var(--sh);margin-bottom:11px}
+  .oral .oq{font-weight:bold;font-size:16.5px;line-height:1.35;margin-bottom:9px}
+  .oral .oa{display:none;background:#f3fff8;border-left:5px solid var(--ok);border-radius:12px;padding:11px 12px;font-size:15px;line-height:1.5;margin-top:9px}
+  .oral.open .oa{display:block}
+  .mini{background:#f1ecfb;border-radius:12px;padding:9px 14px;font-size:14px;font-weight:bold;color:#5a4a86}
+  .rec{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .rbtn{border-radius:13px;padding:9px 13px;font-size:14px;font-weight:bold;display:inline-flex;align-items:center;gap:7px}
+  .rbtn svg{flex:none}
+  .rbtn.go{background:#ffe6ea;color:#c33b58}
+  .rbtn.stop{background:#ff5a79;color:#fff}
+  .rbtn.play{background:#e0f1ff;color:#1a6ea6}
+  .rbtn.del{background:#f2eef8;color:#6f6388}
+  .rbtn.again{background:#eafaf1;color:#15804e}
+  .dot{width:11px;height:11px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .rtime{font-size:13px;color:var(--soft);font-weight:bold}
+  .rnote{font-size:12.5px;color:var(--soft);margin-top:7px;line-height:1.45}
+  .playing{box-shadow:0 0 0 3px #a9d8ff inset}
+</style>
+<div class="screen" id="oralScreen">
+  <div class="hint" style="margin:0 0 12px">Këto pyetje i bën mësuesja. Lexoje pyetjen, shtyp <b>Regjistro</b> dhe thuaje përgjigjen me gojë. Pastaj dëgjoje me mamin dhe krahasoje me përgjigjen e saktë. Regjistrimet ruhen në telefon.</div>
+  <div id="oralList"></div>
+</div>
+
+<style>
+  .prow{background:var(--card);border-radius:18px;padding:13px 15px;box-shadow:var(--sh);margin-bottom:10px}
+  .prow .ph{display:flex;justify-content:space-between;font-weight:bold;font-size:15px;margin-bottom:7px}
+  .pbar{height:12px;background:#f0ecf8;border-radius:999px;overflow:hidden}
+  .pbar i{display:block;height:100%;border-radius:999px}
+  .wrongs{font-size:13px;color:var(--soft);line-height:1.5;margin-top:7px}
+  .reset{width:100%;background:#fff;border:3px solid #ffd3dc;color:#c33b58;border-radius:16px;padding:12px;font-weight:bold;font-size:15px;margin-top:6px}
+</style>
+<div class="screen" id="parentScreen">
+  <div class="hint" style="margin:0 0 12px">Sa saktë përgjigjet në çdo temë dhe cilat pyetje i gabon më shpesh. Përsërite me të pikërisht ato.</div>
+  <div id="parentList"></div>
+  <button class="reset" id="resetAll">Fshi të gjitha rezultatet</button>
+</div>
+
+<style>
+  .done{background:var(--card);border-radius:var(--r);padding:20px 18px 22px;text-align:center;box-shadow:var(--sh)}
+  .done h2{margin:10px 0 4px;font-size:24px}
+  .done p{color:var(--soft);font-size:15px;margin:0 0 16px}
+  .done .ill{display:flex;justify-content:center}
+</style>
+<div class="screen" id="doneScreen">
+  <div class="done">
+    <div class="ill pop" id="doneIll"></div>
+    <h2 id="doneTtl">Bravo!</h2>
+    <p id="doneTxt"></p>
+    <button class="next" id="doneAgain" style="margin-bottom:10px">Luaj përsëri</button>
+    <button class="next" id="doneHome" style="background:linear-gradient(135deg,var(--o),var(--y))">Menyja kryesore</button>
+  </div>
+</div>
+
+<script>
+/* ==========================================================
+   1. MOTORI I VIZATIMIT  —  personazhe dhe skena SVG
+   ========================================================== */
+const SKIN=['#ffdcbb','#f3c398','#e2a877','#c98a5e'];
+const HAIR=['#4a3328','#7a4a24','#d8a24a','#2d2d2d','#a0522d'];
+const SHIRT=['#5bb8ff','#ff7eb3','#4fd19b','#ffc93c','#ab8bff','#ff8f5a','#ff6b6b'];
+
+/* fytyra: sytë, vetullat, goja sipas ndjenjës */
+function face(m,cx,cy){
+  const eye=(x,dy,r)=>`<ellipse cx="${x}" cy="${cy+dy}" rx="${r}" ry="${r*1.1}" fill="#fff" stroke="#3a2f4d" stroke-width="1.4"/>
+    <circle cx="${x}" cy="${cy+dy+1}" r="${r*.55}" fill="#3a2f4d"/><circle cx="${x+r*.25}" cy="${cy+dy-r*.3}" r="${r*.22}" fill="#fff"/>`;
+  const cheek=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="3.4" fill="#ff9ab0" opacity=".65"/>`;
+  let s='';
+  if(m==='happy'){
+    s+=eye(cx-11,-3,5.4)+eye(cx+11,-3,5.4);
+    s+=`<path d="M${cx-7},${cy+1} q7,-6 14,0" fill="none" stroke="#3a2f4d" stroke-width="0" />`;
+    s+=`<path d="M${cx-18},${cy-12} q7,-5 13,-1" fill="none" stroke="#3a2f4d" stroke-width="2" stroke-linecap="round"/>`;
+    s+=`<path d="M${cx+5},${cy-13} q6,-4 13,1" fill="none" stroke="#3a2f4d" stroke-width="2" stroke-linecap="round"/>`;
+    s+=`<path d="M${cx-9},${cy+9} q9,11 18,0 z" fill="#b3465c"/><path d="M${cx-7},${cy+9.5} h14 q-7,2.5 -14,0z" fill="#fff"/>`;
+    s+=cheek(cx-17,cy+7)+cheek(cx+17,cy+7);
+  }else if(m==='sad'){
+    s+=eye(cx-11,-2,5.2)+eye(cx+11,-2,5.2);
+    s+=`<path d="M${cx-18},${cy-13} q7,2 12,6" fill="none" stroke="#3a2f4d" stroke-width="2" stroke-linecap="round"/>`;
+    s+=`<path d="M${cx+18},${cy-13} q-7,2 -12,6" fill="none" stroke="#3a2f4d" stroke-width="2" stroke-linecap="round"/>`;
+    s+=`<path d="M${cx-8},${cy+13} q8,-8 16,0" fill="none" stroke="#8c5a4a" stroke-width="2.6" stroke-linecap="round"/>`;
+    s+=`<path d="M${cx-12},${cy+4} q-2.5,6 0,8 q2.5,-2 0,-8z" fill="#6cc5ff"/>`;
+    s+=`<path d="M${cx+12},${cy+4} q-2.5,6 0,8 q2.5,-2 0,-8z" fill="#6cc5ff"/>`;
+  }else if(m==='scared'){
+    s+=eye(cx-11,-3,6.6)+eye(cx+11,-3,6.6);
+    s+=`<path d="M${cx-19},${cy-15} q7,-4 13,-2" fill="none" stroke="#3a2f4d" stroke-width="2" stroke-linecap="round"/>`;
+    s+=`<path d="M${cx+19},${cy-15} q-7,-4 -13,-2" fill="none" stroke="#3a2f4d" stroke-width="2" stroke-linecap="round"/>`;
+    s+=`<ellipse cx="${cx}" cy="${cy+12}" rx="5" ry="6.4" fill="#b3465c"/>`;
+    s+=`<path d="M${cx+22},${cy-6} q-3,6 0,8 q3,-2 0,-8z" fill="#8fd8ff"/>`;
+  }else if(m==='angry'){
+    s+=eye(cx-11,-2,5)+eye(cx+11,-2,5);
+    s+=`<path d="M${cx-19},${cy-12} l13,5" fill="none" stroke="#3a2f4d" stroke-width="2.6" stroke-linecap="round"/>`;
+    s+=`<path d="M${cx+19},${cy-12} l-13,5" fill="none" stroke="#3a2f4d" stroke-width="2.6" stroke-linecap="round"/>`;
+    s+=`<path d="M${cx-8},${cy+12} q8,4 16,0" fill="none" stroke="#8c5a4a" stroke-width="2.8" stroke-linecap="round"/>`;
+    s+=`<ellipse cx="${cx-17}" cy="${cy+6}" rx="5.5" ry="3.6" fill="#ff7a7a" opacity=".7"/>`;
+    s+=`<ellipse cx="${cx+17}" cy="${cy+6}" rx="5.5" ry="3.6" fill="#ff7a7a" opacity=".7"/>`;
+  }else{ /* calm */
+    s+=eye(cx-11,-3,5.2)+eye(cx+11,-3,5.2);
+    s+=`<path d="M${cx-7},${cy+10} q7,6 14,0" fill="none" stroke="#8c5a4a" stroke-width="2.6" stroke-linecap="round"/>`;
+    s+=cheek(cx-17,cy+7)+cheek(cx+17,cy+7);
+  }
+  return s;
+}
+
+/* një fëmijë i plotë. Kutia: 86 x 150, origjina lart-majtas */
+function kid(o={}){
+  const x=o.x||0, y=o.y||0, s=o.s||1, m=o.m||'happy', f=o.flip?-1:1;
+  const sk=o.sk||SKIN[0], hr=o.hr||HAIR[0], sh=o.sh||SHIRT[0], pa=o.pa||'#44527a', shoe=o.shoe||'#ff5a79';
+  const hair=o.hair||'short';           // short | long | bun | curly
+  const arms=o.arms||'down';            // down | up | out | hug | cross | point | one-up
+  const cx=43, hy=40;                   // koka
+  let a='';
+  if(arms==='up') a=`<path d="M14,78 q-9,-22 -4,-34" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M72,78 q9,-22 4,-34" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+  else if(arms==='out') a=`<path d="M14,78 q-14,2 -18,10" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M72,78 q14,2 18,10" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+  else if(arms==='hug') a=`<path d="M14,78 q10,16 26,10" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M72,78 q-10,16 -26,10" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+  else if(arms==='cross') a=`<path d="M14,76 q16,14 44,8" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M72,76 q-16,14 -44,8" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+  else if(arms==='one-up') a=`<path d="M14,78 q-11,6 -13,16" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M72,78 q11,-20 6,-32" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+  else if(arms==='point') a=`<path d="M14,78 q-10,8 -11,18" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M72,78 q16,-4 24,-10" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+  else a=`<path d="M14,78 q-8,16 -6,26" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M72,78 q8,16 6,26" stroke="${sk}" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+
+  let h='';
+  if(hair==='long') h=`<path d="M${cx-30},${hy+4} q0,-34 30,-34 q30,0 30,34 q-5,-20 -30,-19 q-25,-1 -30,19z" fill="${hr}"/>
+      <path d="M${cx-30},${hy-2} q-5,34 2,48 q8,-6 8,-26z" fill="${hr}"/><path d="M${cx+30},${hy-2} q5,34 -2,48 q-8,-6 -8,-26z" fill="${hr}"/>`;
+  else if(hair==='bun') h=`<circle cx="${cx}" cy="${hy-32}" r="10" fill="${hr}"/><path d="M${cx-29},${hy+2} q1,-32 29,-32 q28,0 29,32 q-6,-19 -29,-18 q-23,-1 -29,18z" fill="${hr}"/>`;
+  else if(hair==='curly') h=`<g fill="${hr}"><circle cx="${cx-22}" cy="${hy-14}" r="11"/><circle cx="${cx-8}" cy="${hy-23}" r="12"/><circle cx="${cx+8}" cy="${hy-23}" r="12"/><circle cx="${cx+22}" cy="${hy-14}" r="11"/></g>`;
+  else h=`<path d="M${cx-29},${hy+2} q1,-32 29,-32 q28,0 29,32 q-6,-19 -29,-18 q-23,-1 -29,18z" fill="${hr}"/>`;
+  const bow=o.bow?`<g fill="${o.bow}"><path d="M${cx+20},${hy-22} l12,-7 0,14z"/><path d="M${cx+20},${hy-22} l-10,-8 0,16z"/><circle cx="${cx+20}" cy="${hy-22}" r="4.5"/></g>`:'';
+
+  return `<g transform="translate(${x},${y}) scale(${s*f},${s}) ${o.flip?'translate(-86,0)':''}">
+    <ellipse cx="43" cy="148" rx="30" ry="6" fill="#2b2340" opacity=".10"/>
+    <path d="M28,112 v26" stroke="${pa}" stroke-width="13" stroke-linecap="round"/>
+    <path d="M58,112 v26" stroke="${pa}" stroke-width="13" stroke-linecap="round"/>
+    <rect x="19" y="135" width="20" height="11" rx="5.5" fill="${shoe}"/>
+    <rect x="47" y="135" width="20" height="11" rx="5.5" fill="${shoe}"/>
+    ${a}
+    <path d="M18,74 q0,-16 25,-16 q25,0 25,16 v34 q-25,6 -50,0z" fill="${sh}"/>
+    <circle cx="${cx}" cy="${hy}" r="29" fill="${sk}"/>
+    ${h}${bow}
+    ${face(m,cx,hy+3)}
+  </g>`;
+}
+
+/* ---- objekte ---- */
+const P = {
+  ball:(x,y,r=16)=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#3a2f4d" stroke-width="2.2"/>
+    <path d="M${x},${y-r} l${r*.6},${r*.5} l-${r*.25},${r*.75} h-${r*.7} l-${r*.25},-${r*.75}z" fill="#3a2f4d"/>
+    <path d="M${x-r},${y-2} l${r*.45},${r*.2}M${x+r},${y-2} l-${r*.45},${r*.2}M${x-4},${y+r} l2,-${r*.4}M${x+4},${y+r} l-2,-${r*.4}" stroke="#3a2f4d" stroke-width="2"/></g>`,
+  gift:(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><rect x="-26" y="-22" width="52" height="44" rx="5" fill="#2f9e6b"/>
+    <rect x="-26" y="-22" width="52" height="12" rx="4" fill="#258a5c"/><rect x="-6" y="-22" width="12" height="44" fill="#fff"/>
+    <rect x="-26" y="-4" width="52" height="9" fill="#fff"/>
+    <path d="M-6,-22 q-16,-18 -2,-18 q8,0 8,18" fill="none" stroke="#ff5a79" stroke-width="6"/>
+    <path d="M6,-22 q16,-18 2,-18 q-8,0 -8,18" fill="none" stroke="#ff5a79" stroke-width="6"/></g>`,
+  flatball:(x,y)=>`<g><path d="M${x-22},${y} q4,-16 22,-16 q18,0 22,16 q-22,7 -44,0z" fill="#ffd34d" stroke="#3a2f4d" stroke-width="2"/>
+    <path d="M${x-10},${y-14} q3,14 2,14M${x+10},${y-14} q-3,14 -2,14" stroke="#ff7eb3" stroke-width="3"/>
+    <path d="M${x+16},${y-12} l8,-7 M${x+20},${y-14} l9,-2 M${x+18},${y-8} l9,3" stroke="#3a2f4d" stroke-width="2.4" stroke-linecap="round"/></g>`,
+  heart:(x,y,s=1,c='#ff5a79')=>`<path transform="translate(${x},${y}) scale(${s})" d="M0,16 C-22,2 -20,-14 -8,-14 C-3,-14 0,-10 0,-8 C0,-10 3,-14 8,-14 C20,-14 22,2 0,16z" fill="${c}"/>`,
+  tree:(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><rect x="-5" y="-18" width="10" height="26" rx="3" fill="#8a5a33"/>
+    <circle cx="0" cy="-34" r="22" fill="#4fbe7d"/><circle cx="-16" cy="-24" r="15" fill="#5ccd8a"/><circle cx="16" cy="-24" r="15" fill="#45ad70"/></g>`,
+  flower:(x,y,c='#ff7eb3')=>`<g><path d="M${x},${y} v-18" stroke="#4fbe7d" stroke-width="3.4"/><path d="M${x},${y-9} q-9,-4 -11,-10 q9,-1 11,6" fill="#4fbe7d"/>
+    <g fill="${c}"><circle cx="${x}" cy="${y-24}" r="5.5"/><circle cx="${x-7}" cy="${y-19}" r="5.5"/><circle cx="${x+7}" cy="${y-19}" r="5.5"/><circle cx="${x-4}" cy="${y-29}" r="5.5"/><circle cx="${x+4}" cy="${y-29}" r="5.5"/></g>
+    <circle cx="${x}" cy="${y-24}" r="3.6" fill="#ffd34d"/></g>`,
+  cat:(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="6" rx="24" ry="15" fill="#54504f"/>
+    <path d="M18,2 q16,-4 12,-16 q-6,6 -12,6z" fill="#54504f"/><circle cx="-18" cy="-10" r="15" fill="#54504f"/>
+    <path d="M-29,-18 l-2,-13 l11,7z M-7,-18 l2,-13 l-11,7z" fill="#54504f"/>
+    <circle cx="-23" cy="-11" r="3.4" fill="#ffd34d"/><circle cx="-13" cy="-11" r="3.4" fill="#ffd34d"/>
+    <circle cx="-23" cy="-11" r="1.4" fill="#2b2340"/><circle cx="-13" cy="-11" r="1.4" fill="#2b2340"/>
+    <path d="M-18,-5 l-2.5,2 h5z" fill="#ff9ab0"/></g>`,
+  dog:(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="6" rx="24" ry="15" fill="#e0a356"/>
+    <path d="M20,0 q14,-8 10,-18 q-4,8 -10,10z" fill="#e0a356"/><circle cx="-19" cy="-9" r="15" fill="#edb86d"/>
+    <path d="M-32,-16 q-7,10 -1,18 q6,-5 5,-14z" fill="#c2873f"/><path d="M-6,-16 q7,10 1,18 q-6,-5 -5,-14z" fill="#c2873f"/>
+    <circle cx="-24" cy="-10" r="2.6" fill="#2b2340"/><circle cx="-14" cy="-10" r="2.6" fill="#2b2340"/>
+    <ellipse cx="-19" cy="-3" rx="4" ry="3" fill="#3a2f4d"/><path d="M-19,0 v4" stroke="#3a2f4d" stroke-width="1.6"/></g>`,
+  book:(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-26,-16 q13,-5 26,0 q13,-5 26,0 v30 q-13,-5 -26,0 q-13,-5 -26,0z" fill="#fff" stroke="#3a2f4d" stroke-width="2"/>
+    <path d="M0,-16 v30" stroke="#3a2f4d" stroke-width="2"/>
+    <path d="M-20,-8 h14 M-20,-2 h14 M6,-8 h14 M6,-2 h14" stroke="#c6bedb" stroke-width="2"/></g>`,
+  flagMK:(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><rect x="-2" y="-40" width="4" height="70" rx="2" fill="#8a5a33"/>
+    <g transform="translate(2,-38)"><clipPath id="fc"><rect width="62" height="42" rx="2"/></clipPath>
+    <g clip-path="url(#fc)"><rect width="62" height="42" fill="#d20000"/>
+    <g fill="#ffd34d"><circle cx="31" cy="21" r="8.5" stroke="#d20000" stroke-width="2"/>
+    <path d="M31,21 L0,0 L8,0z M31,21 L62,0 L54,0z M31,21 L0,42 L8,42z M31,21 L62,42 L54,42z M31,21 L0,17 L0,25z M31,21 L62,17 L62,25z M31,21 L27,0 L35,0z M31,21 L27,42 L35,42z"/></g></g></g></g>`,
+  umbrella:(x,y,s=1,c='#ff5a79')=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-38,0 a38,30 0 0 1 76,0 q-19,-9 -38,0 q-19,-9 -38,0z" fill="${c}"/>
+    <path d="M0,0 v30 q0,8 -9,8 q-6,0 -6,-5" fill="none" stroke="#6b5f82" stroke-width="3.6" stroke-linecap="round"/></g>`,
+  car:(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-46,8 q2,-18 10,-19 l12,-13 q18,-4 34,0 l10,13 q10,2 12,19z" fill="#7a6bd6"/>
+    <path d="M-24,-10 l8,-10 q14,-3 26,0 l7,10z" fill="#cfe6ff"/>
+    <circle cx="-26" cy="10" r="9" fill="#3a2f4d"/><circle cx="26" cy="10" r="9" fill="#3a2f4d"/>
+    <circle cx="-26" cy="10" r="3.4" fill="#c6bedb"/><circle cx="26" cy="10" r="3.4" fill="#c6bedb"/>
+    <circle cx="-42" cy="0" r="4" fill="#ffd34d"/><circle cx="42" cy="0" r="4" fill="#ffd34d"/></g>`,
+  splash:(x,y)=>`<g fill="#8fd8ff" opacity=".9"><path d="M${x},${y} q20,-34 46,-26 q-18,4 -24,18 q16,-6 24,2 q-20,-2 -30,10z"/>
+    <circle cx="${x+54}" cy="${y-32}" r="5"/><circle cx="${x+40}" cy="${y-44}" r="4"/><circle cx="${x+62}" cy="${y-16}" r="3.5"/></g>`,
+  window:(x,y,s=1,broken=false,night=false)=>`<g transform="translate(${x},${y}) scale(${s})">
+    <rect x="-42" y="-52" width="84" height="94" rx="5" fill="${night?'#2f2a52':'#bfe6ff'}" stroke="#a9754b" stroke-width="7"/>
+    <path d="M0,-52 v94 M-42,-5 h84" stroke="#a9754b" stroke-width="6"/>
+    ${night?`<circle cx="22" cy="-30" r="11" fill="#ffe9a8"/><circle cx="17" cy="-33" r="9" fill="#2f2a52"/><circle cx="-18" cy="-36" r="2" fill="#fff"/><circle cx="-26" cy="-18" r="1.6" fill="#fff"/><circle cx="-8" cy="-24" r="1.5" fill="#fff"/>`:''}
+    ${broken?`<path d="M14,10 l16,-20 l-6,22 l18,-6" fill="none" stroke="#fff" stroke-width="3"/><path d="M30,-6 l12,8 M22,16 l14,10 M36,2 l6,-14" stroke="#fff" stroke-width="2.6"/>`:''}</g>`,
+  hoop:(x,y,s=1)=>`<ellipse cx="${x}" cy="${y}" rx="${44*s}" ry="${15*s}" fill="none" stroke="#ff5a79" stroke-width="${8*s}"/>`,
+  rope:(x,y)=>`<path d="M${x-70},${y} q70,-60 140,0" fill="none" stroke="#e08a3c" stroke-width="5" stroke-linecap="round"/>`,
+  bin:(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-18,-20 h36 l-4,44 h-28z" fill="#4fbe7d"/>
+    <rect x="-22" y="-26" width="44" height="8" rx="4" fill="#3da568"/><rect x="-6" y="-32" width="12" height="7" rx="3" fill="#3da568"/>
+    <path d="M-8,-12 v26 M0,-12 v26 M8,-12 v26" stroke="#3da568" stroke-width="2.4"/></g>`,
+  paper:(x,y,r=0)=>`<path transform="translate(${x},${y}) rotate(${r})" d="M-9,-11 h18 v22 h-18z" fill="#fff" stroke="#c6bedb" stroke-width="1.6"/>`,
+  can:(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-16,-10 h26 v22 q0,5 -6,5 h-14 q-6,0 -6,-5z" fill="#ffc93c"/>
+    <path d="M10,-6 l16,-8 l6,6" fill="none" stroke="#ffc93c" stroke-width="5"/><path d="M-16,-10 q0,-8 8,-10" fill="none" stroke="#ffc93c" stroke-width="5"/>
+    <g fill="#8fd8ff"><circle cx="34" cy="2" r="2.4"/><circle cx="38" cy="10" r="2.2"/><circle cx="31" cy="12" r="2"/></g></g>`,
+  pencil:(x,y,r=0)=>`<g transform="translate(${x},${y}) rotate(${r})"><rect x="-4" y="-22" width="8" height="34" fill="#ffc93c"/>
+    <path d="M-4,12 h8 l-4,9z" fill="#f2b07a"/><path d="M-4,18 h8 l-2,3 h-4z" fill="#3a2f4d"/><rect x="-4" y="-26" width="8" height="5" fill="#ff7eb3"/></g>`,
+  cloudRain:(x,y)=>`<g><g fill="#fff"><circle cx="${x}" cy="${y}" r="16"/><circle cx="${x+18}" cy="${y+3}" r="13"/><circle cx="${x-17}" cy="${y+4}" r="12"/><rect x="${x-18}" y="${y+2}" width="38" height="14" rx="7"/></g>
+    <g stroke="#8fd8ff" stroke-width="3" stroke-linecap="round" opacity=".85">
+    <path d="M${x-14},${y+22} l-4,12"/><path d="M${x-2},${y+26} l-4,12"/><path d="M${x+10},${y+22} l-4,12"/><path d="M${x+20},${y+27} l-4,12"/></g></g>`,
+  sun:(x,y)=>`<g><circle cx="${x}" cy="${y}" r="18" fill="#ffd34d"/>
+    <g stroke="#ffd34d" stroke-width="4" stroke-linecap="round"><path d="M${x},${y-26} v-7"/><path d="M${x},${y+26} v7"/><path d="M${x-26},${y} h-7"/><path d="M${x+26},${y} h7"/>
+    <path d="M${x-19},${y-19} l-5,-5"/><path d="M${x+19},${y-19} l5,-5"/><path d="M${x-19},${y+19} l-5,5"/><path d="M${x+19},${y+19} l5,5"/></g></g>`,
+  school:(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><rect x="-50" y="-30" width="100" height="56" rx="4" fill="#ff8f5a"/>
+    <path d="M-58,-30 L0,-62 L58,-30z" fill="#7a6bd6"/><rect x="-12" y="-8" width="24" height="34" rx="3" fill="#5a4a86"/>
+    <rect x="-38" y="-18" width="18" height="16" rx="2" fill="#cfe6ff"/><rect x="20" y="-18" width="18" height="16" rx="2" fill="#cfe6ff"/>
+    <rect x="-18" y="-50" width="36" height="12" rx="3" fill="#fff"/><text x="0" y="-41" font-size="9" font-family="Verdana" font-weight="bold" fill="#5a4a86" text-anchor="middle">SHKOLLA</text></g>`,
+  grandma:(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})">
+    <ellipse cx="0" cy="62" rx="26" ry="5" fill="#2b2340" opacity=".1"/>
+    <path d="M-20,10 q20,-8 40,0 l6,48 h-52z" fill="#b78bd6"/>
+    <path d="M-20,14 q-10,16 -8,30" stroke="#f3c398" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M20,14 q12,14 14,26" stroke="#f3c398" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <circle cx="0" cy="-12" r="24" fill="#f3c398"/><path d="M-24,-10 q1,-28 24,-28 q23,0 24,28 q-6,-16 -24,-15 q-18,-1 -24,15z" fill="#d9d4e3"/>
+    <circle cx="-9" cy="-13" r="2.6" fill="#3a2f4d"/><circle cx="9" cy="-13" r="2.6" fill="#3a2f4d"/>
+    <path d="M-6,-3 q6,5 12,0" fill="none" stroke="#8c5a4a" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="-9" cy="-13" r="8" fill="none" stroke="#6f6388" stroke-width="1.6"/><circle cx="9" cy="-13" r="8" fill="none" stroke="#6f6388" stroke-width="1.6"/><path d="M-1,-13 h2" stroke="#6f6388" stroke-width="1.6"/></g>`,
+  bag:(x,y,s=1,c='#ff7eb3')=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-13,-8 h26 v24 h-26z" fill="${c}"/><path d="M-7,-8 v-6 h14 v6" fill="none" stroke="${c}" stroke-width="3"/></g>`,
+  desk:(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><rect x="-44" y="-6" width="88" height="8" rx="3" fill="#d9a05b"/>
+    <rect x="-36" y="2" width="7" height="30" fill="#b7813f"/><rect x="29" y="2" width="7" height="30" fill="#b7813f"/></g>`
+};
+
+function stage(inner, vb='0 0 320 200', bg='#eaf4ff'){
+  return `<svg viewBox="${vb}" width="100%" role="img" aria-hidden="true"><rect width="100%" height="100%" fill="${bg}"/>${inner}</svg>`;
+}
+const GROUND=(c='#bde9a8',h=48)=>`<path d="M0,${200-h} q80,-14 160,-4 q80,10 160,-4 v${h+10} H0z" fill="${c}"/>`;
+
+/* ---- koka e vetme për butonat e ndjenjave ---- */
+function headOnly(m,hr,sk,bow){
+  return `<svg viewBox="0 0 90 90" width="64" height="64" aria-hidden="true">
+    <circle cx="45" cy="47" r="30" fill="${sk||SKIN[0]}"/>
+    <path d="M15,48 q1,-33 30,-33 q29,0 30,33 q-6,-20 -30,-19 q-24,-1 -30,19z" fill="${hr||HAIR[0]}"/>
+    ${bow?`<g fill="${bow}"><path d="M68,22 l12,-7 0,14z"/><path d="M68,22 l-10,-8 0,16z"/><circle cx="68" cy="22" r="4.5"/></g>`:''}
+    ${face(m,45,50)}</svg>`;
+}
+const FACEBTN={
+  gezim:headOnly('happy',HAIR[2],SKIN[0],'#ff7eb3'),
+  pikellim:headOnly('sad',HAIR[0],SKIN[1]),
+  frike:headOnly('scared',HAIR[1],SKIN[0]),
+  zemerim:headOnly('angry',HAIR[3],SKIN[2])
+};
+
+/* ---- ikona të vogla për opsionet ---- */
+function ico(inner,vb='0 0 80 80'){return `<svg viewBox="${vb}" width="58" height="58" aria-hidden="true">${inner}</svg>`;}
+const IC={
+  yes: ico(`<circle cx="40" cy="40" r="32" fill="#dcfbe9" stroke="#22b573" stroke-width="4"/><path d="M24,42 l11,12 l22,-26" fill="none" stroke="#22b573" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`),
+  no:  ico(`<circle cx="40" cy="40" r="32" fill="#ffe2e8" stroke="#ff5a79" stroke-width="4"/><path d="M27,27 l26,26 M53,27 l-26,26" stroke="#ff5a79" stroke-width="7" stroke-linecap="round"/>`),
+  cat: ico(P.cat(48,42,1.3)),
+  dog: ico(P.dog(48,42,1.2)),
+  book:ico(P.book(40,40,1.2)),
+  flag:ico(`<g transform="translate(8,34) scale(.95)">${P.flagMK(0,10,.8)}</g>`),
+  tree:ico(P.tree(40,66,1.1)),
+  flower:ico(P.flower(40,70,'#ff7eb3')),
+  family:ico(`${kid({x:-4,y:12,s:.38,m:'happy',hr:HAIR[1],sh:'#ff7eb3',hair:'long'})}${kid({x:28,y:4,s:.46,m:'happy',hr:HAIR[0],sh:'#5bb8ff'})}${kid({x:56,y:16,s:.33,m:'happy',hr:HAIR[2],sh:'#4fd19b'})}`),
+  friends:ico(`${kid({x:0,y:14,s:.4,m:'happy',hr:HAIR[3],sh:'#ffc93c',arms:'out'})}${kid({x:36,y:14,s:.4,m:'happy',hr:HAIR[2],sh:'#ab8bff',arms:'out',hair:'long'})}`),
+  heart:ico(P.heart(40,34,1.8)),
+  hug: ico(`${kid({x:-2,y:12,s:.42,m:'happy',hr:HAIR[1],sh:'#ff7eb3',arms:'out',hair:'long'})}${kid({x:32,y:12,s:.42,m:'happy',hr:HAIR[0],sh:'#5bb8ff',arms:'out',flip:true})}`),
+  shout:ico(`<circle cx="40" cy="40" r="30" fill="#ffe8d6"/><path d="M28,32 h10 l12,-10 v36 l-12,-10 h-10z" fill="#ff8f5a"/><path d="M56,30 q8,10 0,20" fill="none" stroke="#ff8f5a" stroke-width="4" stroke-linecap="round"/>`),
+  quiet:ico(`<circle cx="40" cy="40" r="30" fill="#e9f3ff"/><path d="M40,16 v30" stroke="#5bb8ff" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="58" r="5" fill="#5bb8ff"/>`),
+  hand:ico(`<circle cx="40" cy="40" r="30" fill="#fff3d6"/><path d="M30,56 v-20 q0,-5 5,-5 t5,5 v-10 q0,-5 5,-5 t5,5 v22 q0,10 -10,10 q-10,0 -10,-2z" fill="#ffdcbb" stroke="#d9a877" stroke-width="2"/>`),
+  bin:ico(P.bin(40,30,1.1)),
+  gift:ico(P.gift(40,42,.9)),
+  ball:ico(P.ball(40,40,22)),
+  hoop:ico(`<ellipse cx="40" cy="40" rx="28" ry="28" fill="none" stroke="#ff5a79" stroke-width="8"/>`),
+  rope:ico(`<path d="M12,56 q28,-48 56,0" fill="none" stroke="#e08a3c" stroke-width="7" stroke-linecap="round"/>`),
+  hopscotch:ico(`<g fill="none" stroke="#ff8f5a" stroke-width="4"><rect x="26" y="48" width="26" height="22"/><rect x="26" y="26" width="26" height="22"/><rect x="26" y="10" width="26" height="16"/></g><text x="39" y="64" font-size="14" font-weight="bold" fill="#ff8f5a" text-anchor="middle" font-family="Verdana">3</text>`),
+  blind:ico(`<circle cx="40" cy="42" r="26" fill="#ffdcbb"/><rect x="12" y="34" width="56" height="12" rx="6" fill="#ff5a79"/><path d="M30,58 q10,7 20,0" fill="none" stroke="#8c5a4a" stroke-width="3" stroke-linecap="round"/>`),
+  run:ico(`${kid({x:14,y:2,s:.52,m:'happy',hr:HAIR[1],sh:'#4fd19b',arms:'one-up'})}`),
+  bag:ico(`<circle cx="40" cy="40" r="32" fill="#fff0f5"/><g transform="translate(40,40) scale(1.7)">
+      <path d="M-9,-10 v-4 q0,-7 9,-7 t9,7 v4" fill="none" stroke="#c94f7c" stroke-width="3"/>
+      <path d="M-15,-10 h30 l-3,26 h-24z" fill="#ff7eb3"/><path d="M-15,-10 h30 l-.7,6 h-28.6z" fill="#e85f93"/></g>`),
+  shoe:ico(`<circle cx="40" cy="40" r="32" fill="#eef7ff"/><g transform="translate(40,44)">
+      <path d="M-22,8 q-2,-10 4,-12 l6,-10 q8,2 10,8 q8,2 14,8 q4,3 4,6z" fill="#5bb8ff"/>
+      <path d="M-22,8 h38 q2,4 -2,4 h-34 q-3,0 -2,-4z" fill="#3a2f4d"/>
+      <path d="M-10,-9 l8,6 M-5,-13 l8,7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>`),
+  sandwich:ico(`<path d="M14,46 q26,-16 52,0 l-4,10 h-44z" fill="#f0b96a"/><path d="M14,46 q26,-10 52,0" fill="none" stroke="#4fbe7d" stroke-width="5"/><path d="M14,40 q26,-18 52,0" fill="none" stroke="#ff8f5a" stroke-width="5"/>`),
+  umb:ico(`<g transform="translate(40,32) scale(.72)">${P.umbrella(0,0,1)}</g>`),
+  thanks:ico(`<circle cx="40" cy="40" r="30" fill="#fff0f5"/>${P.heart(40,38,1.3,'#ff7eb3')}`),
+  sorry:ico(`<circle cx="40" cy="40" r="30" fill="#e9f3ff"/><circle cx="40" cy="34" r="16" fill="#ffdcbb"/><path d="M26,34 q1,-18 14,-18 q13,0 14,18 q-4,-10 -14,-10 q-10,0 -14,10z" fill="#4a3328"/><circle cx="34" cy="35" r="2.4" fill="#3a2f4d"/><circle cx="46" cy="35" r="2.4" fill="#3a2f4d"/><path d="M34,45 q6,-5 12,0" fill="none" stroke="#8c5a4a" stroke-width="2.4" stroke-linecap="round"/><path d="M24,56 q16,8 32,0" fill="none" stroke="#5bb8ff" stroke-width="4" stroke-linecap="round"/>`),
+  morning:ico(`${P.sun(40,34)}<path d="M8,62 h64" stroke="#bde9a8" stroke-width="8" stroke-linecap="round"/>`),
+  night:ico(`<circle cx="40" cy="40" r="30" fill="#2f2a52"/><circle cx="46" cy="34" r="14" fill="#ffe9a8"/><circle cx="39" cy="30" r="12" fill="#2f2a52"/><circle cx="22" cy="24" r="2" fill="#fff"/><circle cx="26" cy="52" r="1.6" fill="#fff"/>`),
+  bye:ico(`<circle cx="40" cy="40" r="30" fill="#f2ecff"/><path d="M30,58 v-18 q0,-5 5,-5 t5,5 v-8 q0,-5 5,-5 t5,5 v20 q0,10 -10,10 q-10,0 -10,-4z" fill="#ffdcbb" stroke="#d9a877" stroke-width="2"/><path d="M56,22 q6,4 6,10 M62,16 q10,8 10,18" fill="none" stroke="#ab8bff" stroke-width="3" stroke-linecap="round"/>`),
+  break:ico(`<g transform="translate(40,58) scale(1.1)">${P.tree(0,0,1)}</g><path d="M58,34 l16,10" stroke="#8a5a33" stroke-width="5" stroke-linecap="round"/><path d="M66,30 l4,-10" stroke="#ff5a79" stroke-width="4" stroke-linecap="round"/>`),
+  mock:ico(`<circle cx="40" cy="40" r="30" fill="#ffe8ec"/><circle cx="40" cy="36" r="18" fill="#ffdcbb"/><path d="M22,36 q1,-20 18,-20 q17,0 18,20 q-5,-12 -18,-11 q-13,-1 -18,11z" fill="#2d2d2d"/><path d="M29,34 l8,4 M51,34 l-8,4" stroke="#3a2f4d" stroke-width="3" stroke-linecap="round"/><path d="M32,46 q8,10 16,0 z" fill="#b3465c"/>`)
+};
+
+/* ==========================================================
+   2. SKENAT
+   ========================================================== */
+const SC = {
+  gift:()=>stage(`${P.sun(284,32)}${GROUND()}${P.gift(78,126,1.15)}${kid({x:150,y:26,s:.95,m:'happy',arms:'up',hr:HAIR[2],sh:'#ff8f5a',hair:'long',bow:'#ff5a79'})}`),
+  flatball:()=>stage(`${GROUND('#cdeeb8')}${kid({x:108,y:30,s:.95,m:'sad',hr:HAIR[0],sh:'#5bb8ff',arms:'down'})}${P.flatball(236,162)}`),
+  balltaken:()=>stage(`${GROUND()}${kid({x:14,y:34,s:.9,m:'angry',arms:'cross',hr:HAIR[1],sh:'#eef1f6',pa:'#8d93a8'})}
+    ${kid({x:120,y:40,s:.82,m:'happy',arms:'out',hr:HAIR[2],sh:'#ff8f5a'})}${P.ball(196,120,15)}
+    ${kid({x:206,y:44,s:.8,m:'happy',arms:'one-up',hr:HAIR[0],sh:'#ffc93c',hair:'long'})}`),
+  brokenwindow:()=>stage(`<rect width="320" height="200" fill="#efe3d2"/>${P.window(196,66,1.05,true)}
+    <path d="M0,180 h320" stroke="#d6c3aa" stroke-width="24"/>
+    ${P.ball(206,154,15)}${kid({x:36,y:40,s:.88,m:'scared',arms:'up',hr:HAIR[0],sh:'#ff6b6b'})}`,'0 0 320 200','#efe3d2'),
+  night:()=>stage(`<rect width="320" height="200" fill="#3b3566"/>${P.window(226,66,1.05,false,true)}
+    <path d="M0,184 h320" stroke="#2f2a52" stroke-width="32"/>
+    ${kid({x:56,y:42,s:.86,m:'scared',arms:'hug',hr:HAIR[0],sh:'#7a6bd6',pa:'#4a4270'})}`,'0 0 320 200','#3b3566'),
+  carsplash:()=>stage(`${GROUND('#9fb6c9',38)}${P.car(74,118,1.05)}${P.splash(130,150)}
+    ${kid({x:208,y:46,s:.85,m:'angry',arms:'out',hr:HAIR[3],sh:'#ffc93c'})}
+    ${kid({x:260,y:58,s:.72,m:'sad',arms:'down',hr:HAIR[1],sh:'#ff7eb3',hair:'long'})}`),
+  puppy:()=>stage(`${P.sun(32,32)}${GROUND()}${kid({x:150,y:34,s:.92,m:'happy',arms:'out',hr:HAIR[1],sh:'#4fd19b'})}${P.dog(96,150,1.1)}${P.heart(120,78,1.1)}`),
+  excluded:()=>stage(`${GROUND()}${kid({x:10,y:46,s:.8,m:'sad',arms:'down',hr:HAIR[0],sh:'#9fa8c4'})}
+    ${kid({x:120,y:42,s:.82,m:'happy',arms:'out',hr:HAIR[2],sh:'#ff7eb3',hair:'long'})}
+    ${kid({x:186,y:42,s:.82,m:'happy',arms:'out',hr:HAIR[1],sh:'#5bb8ff',flip:true})}
+    ${P.ball(176,148,14)}`),
+  gossip:()=>stage(`${GROUND('#d8ecc4')}${kid({x:18,y:44,s:.84,m:'sad',arms:'down',hr:HAIR[1],sh:'#b9c3d8',hair:'long'})}
+    ${kid({x:168,y:46,s:.8,m:'calm',arms:'point',hr:HAIR[4],sh:'#ff8f5a',hair:'long'})}
+    ${kid({x:226,y:48,s:.78,m:'calm',arms:'down',hr:HAIR[3],sh:'#ab8bff',hair:'bun'})}
+    <g fill="#fff" opacity=".9"><ellipse cx="200" cy="48" rx="26" ry="15"/><circle cx="178" cy="62" r="5"/></g>
+    <path d="M190,44 h20 M190,52 h14" stroke="#c6bedb" stroke-width="3" stroke-linecap="round"/>`),
+  win:()=>stage(`${P.sun(290,30)}${GROUND()}${kid({x:118,y:22,s:1,m:'happy',arms:'up',hr:HAIR[3],sh:'#ffc93c'})}
+    <path d="M28,148 q40,-10 80,0" stroke="#fff" stroke-width="5" fill="none"/><path d="M212,148 q40,-10 80,0" stroke="#fff" stroke-width="5" fill="none"/>`),
+  hug:()=>stage(`${P.sun(30,30)}${GROUND()}${kid({x:76,y:34,s:.92,m:'sad',arms:'down',hr:HAIR[0],sh:'#9db6ff'})}
+    ${kid({x:150,y:34,s:.92,m:'happy',arms:'out',hr:HAIR[2],sh:'#ff7eb3',hair:'long',flip:true})}${P.heart(160,46,1.1)}`),
+  breathe:()=>stage(`${GROUND('#cfe8ff',30)}${kid({x:118,y:30,s:1,m:'calm',arms:'hug',hr:HAIR[1],sh:'#4fd19b'})}
+    <g fill="#8fd8ff" opacity=".6"><circle cx="78" cy="58" r="12"/><circle cx="52" cy="84" r="8"/><circle cx="246" cy="62" r="10"/><circle cx="270" cy="86" r="7"/></g>
+    <text x="160" y="190" font-size="15" font-weight="bold" fill="#5a4a86" text-anchor="middle" font-family="Verdana">1 · 2 · 3 … 10</text>`),
+  catlove:()=>stage(`${P.sun(290,30)}${GROUND()}${kid({x:132,y:36,s:.9,m:'happy',arms:'out',hr:HAIR[1],sh:'#ff7eb3',hair:'long',bow:'#ffc93c'})}
+    ${P.cat(84,148,1.2)}${P.heart(110,74,1.1)}`),
+  family:()=>stage(`<rect width="320" height="200" fill="#fff3e2"/>
+    <rect x="30" y="128" width="260" height="14" rx="6" fill="#d9a05b"/><rect x="48" y="142" width="10" height="38" fill="#b7813f"/><rect x="262" y="142" width="10" height="38" fill="#b7813f"/>
+    <ellipse cx="160" cy="126" rx="34" ry="9" fill="#fff"/><path d="M142,124 q18,-14 36,0z" fill="#e8a24a"/>
+    ${kid({x:36,y:16,s:.72,m:'happy',arms:'down',hr:HAIR[3],sh:'#5bb8ff'})}
+    ${kid({x:104,y:22,s:.66,m:'happy',arms:'down',hr:HAIR[2],sh:'#ff7eb3',hair:'long'})}
+    ${kid({x:170,y:22,s:.66,m:'happy',arms:'down',hr:HAIR[0],sh:'#4fd19b'})}
+    ${kid({x:234,y:16,s:.72,m:'happy',arms:'down',hr:HAIR[4],sh:'#ffc93c',hair:'bun'})}
+    ${P.heart(160,34,1.2)}`,'0 0 320 200','#fff3e2'),
+  flag:()=>stage(`${P.sun(32,30)}${GROUND()}${kid({x:140,y:34,s:.92,m:'happy',arms:'one-up',hr:HAIR[0],sh:'#5a4a86',hair:'long'})}
+    <g transform="translate(236,112)">${P.flagMK(0,0,1.05)}</g>`),
+  watertree:()=>stage(`${P.sun(290,30)}${GROUND()}${P.tree(78,150,1.1)}${kid({x:160,y:40,s:.88,m:'happy',arms:'point',hr:HAIR[2],sh:'#4fd19b',hair:'long'})}${P.can(144,116,1)}`),
+  books:()=>stage(`<rect width="320" height="200" fill="#f3efff"/>${P.desk(160,150,1.5)}
+    ${kid({x:118,y:14,s:.9,m:'happy',arms:'down',hr:HAIR[1],sh:'#ff8f5a'})}${P.book(160,136,1.2)}`,'0 0 320 200','#f3efff'),
+  sandwich:()=>stage(`${GROUND()}${kid({x:50,y:38,s:.88,m:'happy',arms:'point',hr:HAIR[0],sh:'#ffc93c'})}
+    ${kid({x:176,y:38,s:.88,m:'happy',arms:'out',hr:HAIR[2],sh:'#5bb8ff',hair:'long',flip:true})}
+    <g transform="translate(152,112) scale(.9)"><path d="M-26,8 q26,-20 52,0 l-5,11 h-42z" fill="#f0b96a"/><path d="M-26,6 q26,-12 52,0" fill="none" stroke="#4fbe7d" stroke-width="5"/></g>`),
+  mock:()=>stage(`${GROUND()}<g transform="translate(70,150) rotate(-12)">${kid({x:0,y:-96,s:.76,m:'sad',arms:'out',hr:HAIR[1],sh:'#9db6ff'})}</g>
+    ${kid({x:186,y:44,s:.84,m:'happy',arms:'point',hr:HAIR[3],sh:'#ff6b6b'})}
+    <path d="M166,74 q-14,6 -26,14" stroke="#ff5a79" stroke-width="3.4" fill="none" stroke-linecap="round"/>`),
+  secret:()=>stage(`${GROUND('#d8ecc4')}${kid({x:72,y:40,s:.88,m:'calm',arms:'point',hr:HAIR[1],sh:'#ab8bff',hair:'long'})}
+    ${kid({x:166,y:40,s:.88,m:'happy',arms:'down',hr:HAIR[2],sh:'#4fd19b',hair:'long',flip:true})}
+    <g fill="#fff" opacity=".92"><ellipse cx="160" cy="54" rx="22" ry="13"/><circle cx="142" cy="68" r="4.5"/></g>
+    <path d="M152,50 h16 M152,58 h10" stroke="#c6bedb" stroke-width="3" stroke-linecap="round"/>`),
+  umbrella:()=>stage(`${P.cloudRain(70,24)}${P.cloudRain(230,18)}${GROUND('#9fb6c9',34)}
+    <g transform="translate(160,62)">${P.umbrella(0,0,1.15)}</g>
+    ${kid({x:96,y:52,s:.84,m:'happy',arms:'one-up',hr:HAIR[4],sh:'#ff7eb3',hair:'long'})}
+    ${kid({x:166,y:52,s:.84,m:'happy',arms:'down',hr:HAIR[1],sh:'#5bb8ff',hair:'long'})}`),
+  takeball:()=>stage(`${GROUND()}${kid({x:40,y:44,s:.84,m:'sad',arms:'out',hr:HAIR[2],sh:'#ffc93c',hair:'long'})}
+    ${kid({x:180,y:40,s:.86,m:'calm',arms:'point',hr:HAIR[3],sh:'#ff6b6b',flip:true})}${P.ball(146,116,16)}
+    <path d="M118,110 l-22,-10 M120,122 l-24,4" stroke="#ff5a79" stroke-width="3.4" stroke-linecap="round"/>`),
+  rules:()=>stage(`${P.sun(290,28)}${GROUND()}${kid({x:28,y:46,s:.8,m:'happy',arms:'out',hr:HAIR[0],sh:'#5bb8ff'})}
+    ${kid({x:116,y:46,s:.8,m:'happy',arms:'out',hr:HAIR[2],sh:'#ff7eb3',hair:'long'})}
+    ${kid({x:204,y:46,s:.8,m:'happy',arms:'out',hr:HAIR[1],sh:'#4fd19b'})}${P.ball(160,166,13)}`),
+  makeup:()=>stage(`${P.sun(30,30)}${GROUND()}${kid({x:60,y:40,s:.88,m:'happy',arms:'point',hr:HAIR[1],sh:'#ffc93c'})}
+    ${kid({x:172,y:40,s:.88,m:'happy',arms:'point',hr:HAIR[0],sh:'#ab8bff',flip:true})}
+    <path d="M148,112 q12,-10 24,0" stroke="#ffdcbb" stroke-width="12" fill="none" stroke-linecap="round"/>${P.heart(160,66,.95)}`),
+  bin:()=>stage(`${P.sun(290,30)}${GROUND()}${P.bin(226,124,1.15)}${kid({x:92,y:40,s:.88,m:'happy',arms:'point',hr:HAIR[2],sh:'#4fd19b'})}
+    ${P.paper(186,88,18)}`),
+  breaktree:()=>stage(`${GROUND()}${P.tree(216,152,1.15)}${kid({x:60,y:42,s:.86,m:'calm',arms:'one-up',hr:HAIR[3],sh:'#ff6b6b'})}
+    <path d="M160,70 l34,16" stroke="#8a5a33" stroke-width="6" stroke-linecap="round"/>
+    <g stroke="#ff5a79" stroke-width="4" stroke-linecap="round"><path d="M176,56 v-12"/><path d="M196,62 l10,-8"/></g>`),
+  grandma:()=>stage(`${P.sun(30,30)}${GROUND()}${P.grandma(216,68,1.05)}${kid({x:92,y:46,s:.84,m:'happy',arms:'point',hr:HAIR[1],sh:'#5bb8ff'})}
+    ${P.bag(176,132,1.2,'#ff7eb3')}${P.bag(254,136,1.1,'#4fd19b')}`),
+  shoutclass:()=>stage(`<rect width="320" height="200" fill="#eef7ff"/><rect x="18" y="20" width="110" height="64" rx="5" fill="#3f6b55"/>
+    ${P.desk(200,138,1.3)}${kid({x:60,y:52,s:.86,m:'angry',arms:'up',hr:HAIR[3],sh:'#ff6b6b'})}
+    ${kid({x:206,y:40,s:.72,m:'scared',arms:'down',hr:HAIR[2],sh:'#ffc93c',hair:'long'})}
+    <g stroke="#ff8f5a" stroke-width="4" fill="none" stroke-linecap="round"><path d="M138,64 q10,-6 18,-2"/><path d="M142,78 q12,-2 20,4"/></g>`,'0 0 320 200','#eef7ff'),
+  waterflowers:()=>stage(`${P.sun(290,30)}${GROUND()}${P.flower(56,156,'#ff7eb3')}${P.flower(92,160,'#ffc93c')}${P.flower(126,156,'#ab8bff')}
+    ${kid({x:178,y:40,s:.88,m:'happy',arms:'point',hr:HAIR[2],sh:'#4fd19b',hair:'long'})}${P.can(162,114,1)}`),
+  pencil:()=>stage(`<rect width="320" height="200" fill="#f6f1ff"/>${P.desk(160,154,1.5)}
+    ${kid({x:42,y:30,s:.84,m:'happy',arms:'point',hr:HAIR[1],sh:'#5bb8ff'})}
+    ${kid({x:188,y:30,s:.84,m:'happy',arms:'point',hr:HAIR[2],sh:'#ff7eb3',hair:'long',flip:true})}
+    ${P.pencil(160,110,96)}`,'0 0 320 200','#f6f1ff'),
+  bump:()=>stage(`${GROUND()}${kid({x:56,y:44,s:.86,m:'sad',arms:'out',hr:HAIR[2],sh:'#ffc93c',hair:'long'})}
+    ${kid({x:170,y:44,s:.86,m:'sad',arms:'down',hr:HAIR[0],sh:'#5bb8ff',flip:true})}
+    <g stroke="#ff5a79" stroke-width="4" fill="none" stroke-linecap="round"><path d="M150,70 l-10,-10"/><path d="M160,64 v-12"/><path d="M170,70 l10,-10"/></g>`),
+  morningclass:()=>stage(`<rect width="320" height="200" fill="#eef7ff"/><rect x="186" y="18" width="116" height="66" rx="5" fill="#3f6b55"/>
+    ${P.desk(214,146,1.2)}${kid({x:36,y:44,s:.9,m:'happy',arms:'one-up',hr:HAIR[1],sh:'#4fd19b'})}
+    ${kid({x:206,y:46,s:.7,m:'happy',arms:'down',hr:HAIR[2],sh:'#ff7eb3',hair:'long'})}
+    <path d="M14,22 q6,30 0,56" stroke="#c6bedb" stroke-width="5" fill="none"/>`,'0 0 320 200','#eef7ff'),
+  hopscotch:()=>stage(`${GROUND()}<g fill="none" stroke="#ff8f5a" stroke-width="4">
+    <rect x="30" y="140" width="40" height="34"/><rect x="30" y="106" width="40" height="34"/><rect x="30" y="72" width="40" height="34"/><rect x="70" y="106" width="40" height="34"/></g>
+    <g font-family="Verdana" font-size="15" font-weight="bold" fill="#ff8f5a" text-anchor="middle"><text x="50" y="163">1</text><text x="50" y="129">2</text><text x="50" y="95">3</text><text x="90" y="129">4</text></g>
+    <circle cx="90" cy="158" r="7" fill="#9b8f7a"/>${kid({x:180,y:38,s:.9,m:'happy',arms:'out',hr:HAIR[2],sh:'#ff7eb3',hair:'long'})}`),
+  rope:()=>stage(`${P.sun(290,28)}${GROUND()}${P.rope(160,146)}
+    ${kid({x:6,y:52,s:.78,m:'happy',arms:'out',hr:HAIR[0],sh:'#5bb8ff'})}
+    ${kid({x:118,y:36,s:.84,m:'happy',arms:'up',hr:HAIR[2],sh:'#ffc93c',hair:'long'})}
+    ${kid({x:238,y:52,s:.78,m:'happy',arms:'out',hr:HAIR[1],sh:'#4fd19b',flip:true})}`),
+  blind:()=>stage(`${GROUND()}${kid({x:112,y:34,s:.94,m:'calm',arms:'out',hr:HAIR[0],sh:'#ab8bff'})}
+    <rect x="128" y="56" width="58" height="12" rx="6" fill="#ff5a79"/>
+    ${kid({x:14,y:58,s:.68,m:'happy',arms:'up',hr:HAIR[2],sh:'#4fd19b',hair:'long'})}
+    ${kid({x:238,y:58,s:.68,m:'happy',arms:'up',hr:HAIR[3],sh:'#ff8f5a',flip:true})}`),
+  hoop:()=>stage(`${P.sun(32,30)}${GROUND()}${kid({x:118,y:32,s:.96,m:'happy',arms:'up',hr:HAIR[2],sh:'#ffc93c',hair:'long'})}
+    <g transform="translate(161,128)">${P.hoop(0,0,1.05)}</g>`),
+  newfriend:()=>stage(`${P.sun(290,28)}${GROUND()}${kid({x:206,y:48,s:.8,m:'calm',arms:'down',hr:HAIR[4],sh:'#b9c3d8'})}
+    ${kid({x:30,y:44,s:.84,m:'happy',arms:'out',hr:HAIR[0],sh:'#5bb8ff'})}
+    ${kid({x:112,y:44,s:.84,m:'happy',arms:'out',hr:HAIR[2],sh:'#ff7eb3',hair:'long'})}
+    <path d="M186,96 q14,-8 26,-4" stroke="#ffdcbb" stroke-width="11" fill="none" stroke-linecap="round"/>`),
+  playout:()=>stage(`${P.sun(288,26)}${P.school(66,66,.62)}${GROUND()}
+    ${kid({x:16,y:62,s:.66,m:'happy',arms:'up',hr:HAIR[0],sh:'#ff6b6b'})}
+    ${kid({x:96,y:58,s:.7,m:'happy',arms:'out',hr:HAIR[2],sh:'#ffc93c',hair:'long'})}
+    ${kid({x:176,y:58,s:.7,m:'happy',arms:'up',hr:HAIR[1],sh:'#4fd19b'})}
+    ${kid({x:248,y:62,s:.66,m:'happy',arms:'out',hr:HAIR[3],sh:'#ab8bff',hair:'bun'})}${P.ball(150,170,12)}`),
+  feelings4:()=>stage(`<rect width="320" height="200" fill="#fff6ea"/>
+    <g transform="translate(6,22)">${kid({x:0,y:0,s:.62,m:'happy',hr:HAIR[2],sh:'#ffc93c',hair:'long',arms:'up'})}</g>
+    <g transform="translate(84,22)">${kid({x:0,y:0,s:.62,m:'sad',hr:HAIR[0],sh:'#5bb8ff'})}</g>
+    <g transform="translate(162,22)">${kid({x:0,y:0,s:.62,m:'scared',hr:HAIR[1],sh:'#ab8bff',arms:'hug'})}</g>
+    <g transform="translate(240,22)">${kid({x:0,y:0,s:.62,m:'angry',hr:HAIR[3],sh:'#ff6b6b',arms:'cross'})}</g>`,'0 0 320 200','#fff6ea'),
+  heartbig:()=>stage(`<rect width="320" height="200" fill="#fff0f5"/>${P.heart(160,78,4.2)}
+    <g opacity=".55">${P.heart(54,56,1.3)}${P.heart(266,62,1.1)}${P.heart(80,150,1)}${P.heart(246,152,1.3)}</g>`,'0 0 320 200','#fff0f5'),
+  mirror:()=>stage(`<rect width="320" height="200" fill="#f3efff"/>
+    ${kid({x:116,y:26,s:1,m:'happy',arms:'point',hr:HAIR[1],sh:'#5bb8ff'})}
+    <g opacity=".35"><circle cx="76" cy="66" r="30" fill="none" stroke="#ab8bff" stroke-width="3"/>${face('happy',76,70)}</g>`,'0 0 320 200','#f3efff'),
+  trophy:()=>stage(`<rect width="320" height="200" fill="#fff8e6"/>
+    <g transform="translate(160,96)"><path d="M-26,-34 h52 v18 q0,26 -26,26 q-26,0 -26,-26z" fill="#ffc93c"/>
+    <path d="M-26,-28 q-18,0 -18,12 q0,12 18,14" fill="none" stroke="#ffc93c" stroke-width="7"/>
+    <path d="M26,-28 q18,0 18,12 q0,12 -18,14" fill="none" stroke="#ffc93c" stroke-width="7"/>
+    <rect x="-8" y="10" width="16" height="16" fill="#e8a900"/><rect x="-24" y="26" width="48" height="10" rx="4" fill="#e8a900"/></g>
+    <g>${P.heart(50,54,1,'#ff7eb3')}${P.heart(272,62,1,'#ab8bff')}</g>`,'0 0 320 200','#fff8e6'),
+  tryagain:()=>stage(`<rect width="320" height="200" fill="#eef7ff"/>${kid({x:118,y:28,s:1,m:'calm',arms:'one-up',hr:HAIR[1],sh:'#4fd19b'})}
+    <g stroke="#5bb8ff" stroke-width="5" fill="none" stroke-linecap="round"><path d="M52,118 a34,34 0 1 1 10,24"/><path d="M52,100 v20 h20"/></g>`,'0 0 320 200','#eef7ff')
+};
+
+/* figura kopertine për menynë */
+const COVER={
+  ndjenjat:()=>SC.feelings4(), situata:()=>SC.gift(), dashuria:()=>SC.heartbig(),
+  shoku:()=>SC.umbrella(), veprime:()=>SC.bin(), lojera:()=>SC.playout(),
+  oral:()=>SC.mirror(), test:()=>SC.trophy()
+};
+
+/* ==========================================================
+   3. PËRMBAJTJA MËSIMORE
+   ========================================================== */
+const F=[{t:"GËZIM",ic:FACEBTN.gezim,k:"gezim"},{t:"PIKËLLIM",ic:FACEBTN.pikellim,k:"pikellim"},
+         {t:"FRIKË",ic:FACEBTN.frike,k:"frike"},{t:"ZEMËRIM",ic:FACEBTN.zemerim,k:"zemerim"}];
+const four=()=>F.map(o=>({...o}));
+
+const LESSONS={
+  ndjenjat:{title:"Ndjenjat e mia",sub:"6 figura · 6 pyetje",
+    learn:[
+      {sc:'feelings4',h:"Çfarë është ndjenja?",p:"Diçka nga brenda. Diçka që kam në zemër. Diçka që e dalloj nga fytyra. Diçka që më bën të sillem ndryshe."},
+      {sc:'gift',h:"GËZIM",p:"Ndihem i lumtur. Qesh, kërcej dhe dua të luaj me të gjithë."},
+      {sc:'flatball',h:"PIKËLLIM",p:"Ndihem keq. Më vijnë lot dhe fytyra më bëhet e trishtuar."},
+      {sc:'night',h:"FRIKË",p:"Kam frikë. Zemra më rreh shpejt dhe dua të fshihem."},
+      {sc:'balltaken',h:"ZEMËRIM",p:"Jam i nervozuar. I vrenjt vetullat dhe shtrëngoj duart."},
+      {sc:'mirror',h:"Mbaj mend",p:"Çdo fëmijë ka ndjenja. Ndjenjat paraqiten çdo ditë, në situata të ndryshme."}],
+    quiz:[
+      {q:"Cila fytyrë tregon GËZIM?",opts:four(),a:"gezim",four:true},
+      {q:"Cila fytyrë tregon PIKËLLIM?",opts:four(),a:"pikellim",four:true},
+      {q:"Cila fytyrë tregon FRIKË?",opts:four(),a:"frike",four:true},
+      {q:"Cila fytyrë tregon ZEMËRIM?",opts:four(),a:"zemerim",four:true},
+      {q:"Me çfarë e tregojmë më shpejt ndjenjën?",sc:'feelings4',opts:[{t:"Me fytyrë",ic:FACEBTN.gezim,k:"a"},{t:"Me këpucë",ic:IC.shoe,k:"b"},{t:"Me çantë",ic:IC.bag,k:"c"}],a:"a"},
+      {q:"Ku e ndjej dashurinë dhe gëzimin?",sc:'heartbig',opts:[{t:"Në zemër",ic:IC.heart,k:"a"},{t:"Në çantë",ic:IC.bag,k:"b"},{t:"Në libër",ic:IC.book,k:"c"}],a:"a"}]},
+
+  situata:{title:"Si ndihem kur…",sub:"4 figura · 10 pyetje",
+    learn:[
+      {sc:'gift',h:"Marr një dhuratë",p:"Ndihem i GËZUAR. Buzëqesh, kërcej dhe them faleminderit."},
+      {sc:'flatball',h:"Më prishet topi",p:"Ndihem i PIKËLLUAR. Pikëllimi kalon kur flas me dikë që më do dhe luaj me shokët."},
+      {sc:'night',h:"Jam vetëm në errësirë",p:"Kam FRIKË. Ua them prindërve dhe frika kalon."},
+      {sc:'balltaken',h:"Më marrin topin pa pyetur",p:"Ndihem i ZEMËRUAR. Marr frymë thellë, numëroj deri në dhjetë dhe flas me fjalë, jo me duar."}],
+    quiz:[
+      {q:"Mora një dhuratë për ditëlindje. Si ndihem?",sc:'gift',opts:four(),a:"gezim",four:true},
+      {q:"Më morën topin pa më pyetur. Si ndihem?",sc:'balltaken',opts:four(),a:"zemerim",four:true},
+      {q:"M'u shpoi topi i ri. Si ndihem?",sc:'flatball',opts:four(),a:"pikellim",four:true},
+      {q:"Theva dritaren me top. Si ndihem?",sc:'brokenwindow',opts:four(),a:"frike",four:true},
+      {q:"Jam vetëm në dhomë, është natë. Si ndihem?",sc:'night',opts:four(),a:"frike",four:true},
+      {q:"Vetura kaloi nëpër pellg dhe më lagu. Si ndihem?",sc:'carsplash',opts:four(),a:"zemerim",four:true},
+      {q:"Shoqet flasin pas shpine për mua. Si ndihem?",sc:'gossip',opts:four(),a:"pikellim",four:true},
+      {q:"Babai më solli një qenush. Si ndihem?",sc:'puppy',opts:four(),a:"gezim",four:true},
+      {q:"Si e kaloj pikëllimin?",sc:'hug',opts:[{t:"Flas me dikë që më do",ic:IC.hug,k:"a"},{t:"Rri vetëm gjithë ditën",ic:IC.quiet,k:"b"},{t:"Bërtas me të gjithë",ic:IC.shout,k:"c"}],a:"a"},
+      {q:"Si sillem kur jam i zemëruar?",sc:'breathe',opts:[{t:"Marr frymë dhe numëroj",ic:IC.quiet,k:"a"},{t:"Shtyj shokun",ic:IC.mock,k:"b"},{t:"Bërtas fort",ic:IC.shout,k:"c"}],a:"a"}]},
+
+  dashuria:{title:"Çka është dashuria?",sub:"7 figura · 6 pyetje",
+    learn:[
+      {sc:'heartbig',h:"Dashuria",p:"Dashuria është ndjenjë e mirë. Dashuri tregojmë kur duam fort dikë ose diçka."},
+      {sc:'family',h:"FAMILJE",p:"I përqafoj, i ndihmoj dhe u them fjalë të bukura."},
+      {sc:'rules',h:"SHOKË",p:"Luaj me ta, i ndihmoj dhe ndaj me ta."},
+      {sc:'catlove',h:"KAFSHË",p:"I ushqej, i përkëdhel dhe kujdesem për to."},
+      {sc:'watertree',h:"BIMË dhe NATYRË",p:"I ujit lulet, nuk i thyej degët dhe nuk hedh mbeturina."},
+      {sc:'books',h:"LIBËR",p:"E lexoj, e ruaj pastër dhe nuk e gris."},
+      {sc:'flag',h:"ATDHE",p:"E dua vendin tim, flamurin dhe shkollën time."}],
+    quiz:[
+      {q:"Dashuria është…",sc:'heartbig',opts:[{t:"Ndjenjë e mirë",ic:FACEBTN.gezim,k:"a"},{t:"Ndjenjë e keqe",ic:FACEBTN.zemerim,k:"b"},{t:"Një lojë",ic:IC.ball,k:"c"}],a:"a"},
+      {q:"Vajza ushqen dhe përkëdhel macen. Ndaj kujt tregon dashuri?",sc:'catlove',opts:[{t:"KAFSHË",ic:IC.cat,k:"a"},{t:"LIBËR",ic:IC.book,k:"b"},{t:"ATDHE",ic:IC.flag,k:"c"}],a:"a"},
+      {q:"Hanë bashkë me prindërit dhe gjyshërit. Çfarë është kjo?",sc:'family',opts:[{t:"FAMILJE",ic:IC.family,k:"a"},{t:"SHOKË",ic:IC.friends,k:"b"},{t:"BIMË",ic:IC.flower,k:"c"}],a:"a"},
+      {q:"Vajza mban flamurin e vendit. Ndaj kujt tregon dashuri?",sc:'flag',opts:[{t:"ATDHE",ic:IC.flag,k:"a"},{t:"NATYRË",ic:IC.tree,k:"b"},{t:"KAFSHË",ic:IC.dog,k:"c"}],a:"a"},
+      {q:"Djali ujit pemën e vogël. Ndaj kujt tregon dashuri?",sc:'watertree',opts:[{t:"BIMË dhe NATYRË",ic:IC.tree,k:"a"},{t:"LIBËR",ic:IC.book,k:"b"},{t:"FAMILJE",ic:IC.family,k:"c"}],a:"a"},
+      {q:"Si e tregojmë dashurinë?",sc:'hug',opts:[{t:"Me përqafim dhe ndihmë",ic:IC.hug,k:"a"},{t:"Me bërtitje",ic:IC.shout,k:"b"},{t:"Me tallje",ic:IC.mock,k:"c"}],a:"a"}]},
+
+  shoku:{title:"Shoku i mirë",sub:"5 figura · 8 pyetje",
+    learn:[
+      {sc:'playout',h:"Shoqëria",p:"Shoqëri është kur shoku me shokun shoqërohen, luajnë bashkë dhe ndihmojnë njëri-tjetrin."},
+      {sc:'sandwich',h:"Shoku i mirë…",p:"ndihmon, ndan, do, ruan fshehtësi, luan, merret vesh dhe respekton rregullat."},
+      {sc:'umbrella',h:"Shembull",p:"Kur bie shi, shoqja e mirë e ndan çadrën dhe ecin bashkë në shkollë."},
+      {sc:'makeup',h:"Fjalë të bukura",p:"Në shoqëri themi: faleminderit, të lutem, më fal, urdhëro. Gjithçka zgjidhet me mirëkuptim."},
+      {sc:'excluded',h:"Mbaj mend",p:"Me shokë është gëzim. Pa shokë ndihemi të pikëlluar."}],
+    quiz:[
+      {q:"A është kjo sjellje e shokut të mirë? Ndan sanduiçin me shokun.",sc:'sandwich',opts:[{t:"PO",ic:IC.yes,k:"po"},{t:"JO",ic:IC.no,k:"jo"}],a:"po",two:true},
+      {q:"A është kjo sjellje e shokut të mirë? Tallet me shokun që rrëzohet.",sc:'mock',opts:[{t:"PO",ic:IC.yes,k:"po"},{t:"JO",ic:IC.no,k:"jo"}],a:"jo",two:true},
+      {q:"A është kjo sjellje e shokut të mirë? Ruan fshehtësinë e shoqes.",sc:'secret',opts:[{t:"PO",ic:IC.yes,k:"po"},{t:"JO",ic:IC.no,k:"jo"}],a:"po",two:true},
+      {q:"A është kjo sjellje e shokut të mirë? Nuk e fut në lojë shokun e ri.",sc:'excluded',opts:[{t:"PO",ic:IC.yes,k:"po"},{t:"JO",ic:IC.no,k:"jo"}],a:"jo",two:true},
+      {q:"A është kjo sjellje e shokut të mirë? Ndan çadrën kur bie shi.",sc:'umbrella',opts:[{t:"PO",ic:IC.yes,k:"po"},{t:"JO",ic:IC.no,k:"jo"}],a:"po",two:true},
+      {q:"A është kjo sjellje e shokut të mirë? I merr topin pa pyetur.",sc:'takeball',opts:[{t:"PO",ic:IC.yes,k:"po"},{t:"JO",ic:IC.no,k:"jo"}],a:"jo",two:true},
+      {q:"A është kjo sjellje e shokut të mirë? Respekton rregullat e lojës.",sc:'rules',opts:[{t:"PO",ic:IC.yes,k:"po"},{t:"JO",ic:IC.no,k:"jo"}],a:"po",two:true},
+      {q:"Shokët u grindën. Si zgjidhet gjithçka në shoqëri?",sc:'makeup',opts:[{t:"Me mirëkuptim",ic:IC.hug,k:"a"},{t:"Me grindje",ic:IC.mock,k:"b"},{t:"Me heshtje",ic:IC.quiet,k:"c"}],a:"a"}]},
+
+  veprime:{title:"Veprimet e mira",sub:"5 figura · 8 pyetje",
+    learn:[
+      {sc:'morningclass',h:"Përshëndes",p:"Mirëmëngjes, mirëdita, mirupafshim. Përshëndetja është fillimi i sjelljes së mirë."},
+      {sc:'pencil',h:"Fjalët magjike",p:"Faleminderit. Të lutem. Më fal. Urdhëro."},
+      {sc:'grandma',h:"Ndihmoj",p:"Ndihmoj gjyshen, mamanë dhe shokun që ka nevojë."},
+      {sc:'bin',h:"Ruaj pastërtinë",p:"Mbeturinat i hedh në kosh, kurrë në tokë."},
+      {sc:'waterflowers',h:"Kujdesem",p:"I ujit lulet, ushqej kafshët dhe nuk thyej degë."}],
+    quiz:[
+      {q:"A është veprim i mirë? Hedh letrën në kosh.",sc:'bin',opts:[{t:"PO",ic:IC.yes,k:"po"},{t:"JO",ic:IC.no,k:"jo"}],a:"po",two:true},
+      {q:"A është veprim i mirë? Thyen degët e pemës.",sc:'breaktree',opts:[{t:"PO",ic:IC.yes,k:"po"},{t:"JO",ic:IC.no,k:"jo"}],a:"jo",two:true},
+      {q:"A është veprim i mirë? Ndihmon gjyshen me qeset.",sc:'grandma',opts:[{t:"PO",ic:IC.yes,k:"po"},{t:"JO",ic:IC.no,k:"jo"}],a:"po",two:true},
+      {q:"A është veprim i mirë? Bërtet dhe flet pa radhë në klasë.",sc:'shoutclass',opts:[{t:"PO",ic:IC.yes,k:"po"},{t:"JO",ic:IC.no,k:"jo"}],a:"jo",two:true},
+      {q:"A është veprim i mirë? Ujit lulet dhe kujdeset për to.",sc:'waterflowers',opts:[{t:"PO",ic:IC.yes,k:"po"},{t:"JO",ic:IC.no,k:"jo"}],a:"po",two:true},
+      {q:"Shoku të dha një laps. Çfarë i thua?",sc:'pencil',opts:[{t:"Faleminderit",ic:IC.thanks,k:"a"},{t:"Asgjë",ic:IC.quiet,k:"b"},{t:"Ik prej këtu",ic:IC.shout,k:"c"}],a:"a"},
+      {q:"E shtyve pa dashje shoqen. Çfarë i thua?",sc:'bump',opts:[{t:"Më fal",ic:IC.sorry,k:"a"},{t:"Faji yt",ic:IC.mock,k:"b"},{t:"Hesht",ic:IC.quiet,k:"c"}],a:"a"},
+      {q:"Hyn në klasë në mëngjes. Çfarë thua?",sc:'morningclass',opts:[{t:"Mirëmëngjes!",ic:IC.morning,k:"a"},{t:"Natën e mirë!",ic:IC.night,k:"b"},{t:"Mirupafshim!",ic:IC.bye,k:"c"}],a:"a"}]},
+
+  lojera:{title:"Eja të luajmë",sub:"5 figura · 6 pyetje",
+    learn:[
+      {sc:'hopscotch',h:"Shkollëza",p:"Hedhim gurin dhe hidhemi me një këmbë nëpër katrorët me numra."},
+      {sc:'rope',h:"Litari",p:"Dy shokë rrotullojnë litarin dhe ne kërcejmë mbi të."},
+      {sc:'blind',h:"Verbushka",p:"Njërit i lidhim sytë dhe ai kapë shokët e tjerë."},
+      {sc:'hoop',h:"Hula-hop",p:"Rrotullojmë rrethin rreth belit sa më gjatë."},
+      {sc:'newfriend',h:"Kur luajmë bashkë",p:"Presim radhën, i marrim të gjithë në lojë dhe respektojmë rregullat."}],
+    quiz:[
+      {q:"Hedhim gurin dhe hidhemi në katrorët me numra. Cila lojë është?",sc:'hopscotch',opts:[{t:"Shkollëza",ic:IC.hopscotch,k:"a"},{t:"Litari",ic:IC.rope,k:"b"},{t:"Hula-hop",ic:IC.hoop,k:"c"}],a:"a"},
+      {q:"I lidhim sytë dhe ai kap shokët. Cila lojë është?",sc:'blind',opts:[{t:"Verbushka",ic:IC.blind,k:"a"},{t:"Shkollëza",ic:IC.hopscotch,k:"b"},{t:"Litari",ic:IC.rope,k:"c"}],a:"a"},
+      {q:"Rrotullojmë rrethin rreth belit. Cila lojë është?",sc:'hoop',opts:[{t:"Hula-hop",ic:IC.hoop,k:"a"},{t:"Litari",ic:IC.rope,k:"b"},{t:"Verbushka",ic:IC.blind,k:"c"}],a:"a"},
+      {q:"Kërcejmë mbi litarin që rrotullohet. Cila lojë është?",sc:'rope',opts:[{t:"Litari",ic:IC.rope,k:"a"},{t:"Hula-hop",ic:IC.hoop,k:"b"},{t:"Shkollëza",ic:IC.hopscotch,k:"c"}],a:"a"},
+      {q:"Një shok i ri do të luajë me ne. Çfarë bëjmë?",sc:'newfriend',opts:[{t:"E marrim në lojë",ic:IC.hug,k:"a"},{t:"I themi jo",ic:IC.no,k:"b"},{t:"Ikim larg",ic:IC.run,k:"c"}],a:"a"},
+      {q:"Si ndihem kur luaj jashtë me shokët?",sc:'playout',opts:four(),a:"gezim",four:true}]}
+};
+
+const ORAL=[
+  {q:"Çfarë është ndjenja?",a:"Ndjenja është diçka nga brenda, diçka që kam në zemër. E dalloj nga fytyra dhe më bën të sillem ndryshe."},
+  {q:"Cilat janë katër ndjenjat?",a:"Gëzimi, pikëllimi, frika dhe zemërimi."},
+  {q:"Si e dallon gëzimin te një fëmijë?",a:"Nga fytyra: qesh, ka sy të gëzuar dhe kërcen nga lumturia."},
+  {q:"Pse fëmija qan?",a:"Sepse është i pikëlluar — ndoshta i është prishur lodra ose shoqet flasin keq për të."},
+  {q:"Si kalohet pikëllimi?",a:"Flas me dikë që më do, më përqafojnë, luaj me shokët dhe ndihem më mirë."},
+  {q:"Si sillesh kur je i zemëruar?",a:"Marr frymë thellë, numëroj deri në dhjetë dhe flas me fjalë, jo me duar."},
+  {q:"Çka është dashuria?",a:"Dashuria është ndjenjë e mirë. Dashuri tregojmë kur duam fort dikë ose diçka."},
+  {q:"Ndaj kujt ndjen dashuri?",a:"Ndaj familjes, shokëve, kafshëve, bimëve, natyrës, librit, shkollës dhe atdheut."},
+  {q:"Si e tregon dashurinë?",a:"Me fjalë të bukura, me përqafim, me ndihmë dhe me kujdes për ata që i dua."},
+  {q:"Çka është shoqëria?",a:"Shoqëria është kur shoku me shokun shoqërohen, luajnë bashkë, ndajnë dhe ndihmojnë njëri-tjetrin."},
+  {q:"Si duhet të jetë shoku i mirë?",a:"Shoku i mirë ndihmon, ndan, do, ruan fshehtësi, luan, merret vesh dhe respekton rregullat."},
+  {q:"Çfarë shoku je ti?",a:"Unë jam shok i mirë: i ndihmoj shokët, ndaj me ta, nuk grindem dhe i marr të gjithë në lojë."},
+  {q:"Cilat lojëra i luani së bashku?",a:"Luajmë shkollëza, litar, verbushka, hula-hop, kapaça dhe futboll."},
+  {q:"Si ndihesh duke luajtur me shokët?",a:"Ndihem shumë i gëzuar, sepse me shokë është gëzim."},
+  {q:"Cilat janë fjalët e sjelljes së mirë?",a:"Mirëdita, faleminderit, të lutem, më fal, urdhëro dhe mirupafshim."}
+];
+
+/* ==========================================================
+   4. GJENDJA
+   ========================================================== */
+const $=id=>document.getElementById(id);
+let stars=0, stats={};
+try{stars=parseInt(localStorage.getItem("shq_stars")||"0",10)||0;}catch(e){}
+try{stats=JSON.parse(localStorage.getItem("shq_stats")||"{}")||{};}catch(e){stats={}}
+$("starCount").textContent=stars;
+function save(){try{localStorage.setItem("shq_stars",String(stars));localStorage.setItem("shq_stats",JSON.stringify(stats));}catch(e){}}
+function addStar(){stars++;$("starCount").textContent=stars;save();}
+function track(key,q,ok){
+  if(!stats[key])stats[key]={a:0,r:0,w:{}};
+  const s=stats[key]; s.a++; if(ok)s.r++; else s.w[q]=(s.w[q]||0)+1;
+  save();
+}
+
+/* ==========================================================
+   5. NAVIGIMI
+   ========================================================== */
+const SCREENS=["home","learnScreen","quizScreen","oralScreen","parentScreen","doneScreen"];
+function show(id,title){
+  SCREENS.forEach(s=>$(s).style.display = s===id?"block":"none");
+  $("back").style.display = id==="home"?"none":"flex";
+  $("ttl").innerHTML = id==="home" ? 'Shoqëri<small>Mëso dhe luaj — klasa e parë</small>' : title;
+  window.scrollTo(0,0);
+}
+$("back").onclick=()=>show("home");
+$("doneHome").onclick=()=>show("home");
+
+/* menyja */
+const MENU=[
+  ...Object.keys(LESSONS).map(k=>({k,title:LESSONS[k].title,sub:LESSONS[k].sub})),
+  {k:"oral",title:"Pyetje me gojë",sub:"15 pyetje si te mësuesja"},
+  {k:"test",title:"TESTI I MADH",sub:"12 pyetje të përziera",wide:true},
+  {k:"parent",title:"Për prindin",sub:"Çfarë i duhet përsëritur",wide:true}
+];
+const menu=$("menu");
+MENU.forEach(it=>{
+  const b=document.createElement("button");
+  b.className="tile"+(it.wide?" wide":"");
+  const pic = it.k==="parent" ? `<svg viewBox="0 0 320 120" width="100%"><rect width="320" height="120" fill="#f3efff"/>
+      <g transform="translate(40,18)"><rect x="0" y="40" width="34" height="46" rx="6" fill="#ff7eb3"/><rect x="48" y="18" width="34" height="68" rx="6" fill="#5bb8ff"/><rect x="96" y="54" width="34" height="32" rx="6" fill="#ffc93c"/><rect x="144" y="30" width="34" height="56" rx="6" fill="#4fd19b"/><rect x="192" y="62" width="34" height="24" rx="6" fill="#ab8bff"/></g></svg>`
+    : COVER[it.k]();
+  b.innerHTML=`<div class="pic">${pic}</div><span class="nm">${it.title}</span><span class="dn">${it.sub}</span>`;
+  b.onclick=()=>openItem(it.k);
+  menu.appendChild(b);
+});
+
+function openItem(k){
+  if(k==="oral"){buildOral();show("oralScreen","Pyetje me gojë");return;}
+  if(k==="parent"){buildParent();show("parentScreen","Për prindin");return;}
+  if(k==="test"){startQuiz(buildTest(),"Testi i madh","test");return;}
+  buildLearn(k);
+}
+
+/* kartelat mësimore */
+function buildLearn(key){
+  const L=LESSONS[key], box=$("learnList"); box.innerHTML="";
+  L.learn.forEach(c=>{
+    const d=document.createElement("div");
+    d.className="lcard";
+    d.innerHTML=`<div class="pic">${SC[c.sc]()}</div><div class="txt"><h3>${c.h}</h3><p>${c.p}</p></div>`;
+    box.appendChild(d);
+  });
+  $("learnGo").onclick=()=>startQuiz(L.quiz.slice(),L.title,key);
+  show("learnScreen",L.title);
+}
+
+/* testi i madh */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildTest(){const all=[];Object.keys(LESSONS).forEach(k=>LESSONS[k].quiz.forEach(q=>all.push(q)));return shuffle(all).slice(0,12);}
+
+/* kuizi */
+let Q=[],qi=0,right=0,curKey=null;
+function startQuiz(list,title,key){Q=shuffle(list.slice());qi=0;right=0;curKey=key;show("quizScreen",title);renderQ();}
+function renderQ(){
+  const it=Q[qi];
+  $("prog").style.width=(qi/Q.length*100)+"%";
+  $("qText").textContent=it.q;
+  $("qStage").innerHTML = it.sc ? SC[it.sc]() : SC.feelings4();
+  $("qStage").classList.remove("shake");
+  $("qFb").textContent="";
+  $("qNext").style.display="none";
+  const box=$("qOpts");
+  box.className="opts"+(it.two?" two":it.four?" four":"");
+  box.innerHTML="";
+  shuffle(it.opts.slice()).forEach(o=>{
+    const b=document.createElement("button");
+    b.className="opt"; b.dataset.k=o.k;
+    b.innerHTML=`${o.ic}<span>${o.t}</span>`;
+    b.onclick=()=>answer(b,o.k===it.a,it);
+    box.appendChild(b);
+  });
+}
+function answer(btn,ok,it){
+  [...$("qOpts").children].forEach(b=>b.onclick=null);
+  track(curKey==='test'?'test':curKey, it.q, ok);
+  if(ok){
+    btn.classList.add("good"); right++; addStar();
+    const p=["Bravo!","Saktë!","Shumë mirë!","E qëllove!"][Math.floor(Math.random()*4)];
+    $("qFb").textContent=p+" ⭐";
+  }else{
+    btn.classList.add("bad");
+    $("qStage").classList.add("shake");
+    [...$("qOpts").children].forEach(b=>{ if(b.dataset.k===it.a) b.classList.add("good"); else if(b!==btn) b.classList.add("dim"); });
+    $("qFb").textContent="Jo ende — e saktë është e gjelbra";
+  }
+  $("qNext").style.display="block";
+  $("qNext").textContent=(qi===Q.length-1)?"Shiko rezultatin":"Vazhdo";
+}
+$("qNext").onclick=()=>{qi++; qi>=Q.length?finish():renderQ();};
+function finish(){
+  $("prog").style.width="100%";
+  const pct=right/Q.length;
+  $("doneIll").innerHTML = pct>=.7 ? SC.trophy() : SC.tryagain();
+  $("doneTtl").textContent = pct===1?"Perfekt!":pct>=.7?"Bravo!":"Provo edhe një herë!";
+  $("doneTxt").textContent=`Ke ${right} nga ${Q.length} përgjigje të sakta.`;
+  $("doneAgain").onclick=()=> curKey==="test" ? startQuiz(buildTest(),"Testi i madh","test")
+    : startQuiz(LESSONS[curKey].quiz.slice(),LESSONS[curKey].title,curKey);
+  show("doneScreen","Rezultati");
+}
+
+/* ---------- regjistrimi i zërit ---------- */
+const CAN_REC = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+let MIME="";
+if(window.MediaRecorder){
+  MIME = ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"]
+    .find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}}) || "";
+}
+let stopActive=null;
+
+/* ruajtja e zërit në pajisje (IndexedDB) */
+function idb(){return new Promise((res,rej)=>{
+  let r; try{r=indexedDB.open("shq_rec",1);}catch(e){return rej(e);}
+  r.onupgradeneeded=()=>{try{r.result.createObjectStore("rec");}catch(e){}};
+  r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);});}
+async function recPut(k,blob){const db=await idb();return new Promise((res,rej)=>{
+  const t=db.transaction("rec","readwrite");t.objectStore("rec").put({blob,at:Date.now()},k);
+  t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
+async function recGet(k){const db=await idb();return new Promise((res)=>{
+  const q=db.transaction("rec","readonly").objectStore("rec").get(k);
+  q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);});}
+async function recDel(k){const db=await idb();return new Promise((res)=>{
+  const t=db.transaction("rec","readwrite");t.objectStore("rec").delete(k);
+  t.oncomplete=()=>res();t.onerror=()=>res();});}
+
+const SVG_MIC=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>`;
+const SVG_STOP=`<svg width="14" height="14" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>`;
+const SVG_PLAY=`<svg width="15" height="15" viewBox="0 0 24 24"><path d="M7 4 L20 12 L7 20z" fill="currentColor"/></svg>`;
+const SVG_PAUSE=`<svg width="15" height="15" viewBox="0 0 24 24"><rect x="6" y="4" width="4.5" height="16" rx="2" fill="currentColor"/><rect x="13.5" y="4" width="4.5" height="16" rx="2" fill="currentColor"/></svg>`;
+const SVG_TRASH=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg>`;
+
+function fmt(s){return "0:"+String(Math.min(s,99)).padStart(2,"0");}
+
+async function startRec(i,row,note){
+  if(stopActive) stopActive();
+  let stream;
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){
+    note.textContent = (e&&e.name==="NotAllowedError")
+      ? "Mikrofoni nuk u lejua. Lejoje mikrofonin për këtë faqe dhe provo përsëri."
+      : "Mikrofoni nuk punon këtu. Hape faqen drejtpërdrejt në shfletuesin e telefonit.";
+    return;
+  }
+  let mr;
+  try{ mr = new MediaRecorder(stream, MIME?{mimeType:MIME}:undefined); }
+  catch(e){ stream.getTracks().forEach(t=>t.stop()); note.textContent="Ky shfletues nuk e mbështet regjistrimin."; return; }
+  const chunks=[];
+  mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  mr.onstop=async()=>{
+    stream.getTracks().forEach(t=>t.stop());
+    const blob=new Blob(chunks,{type:mr.mimeType||MIME||"audio/webm"});
+    stopActive=null;
+    try{ await recPut("q"+i,blob); note.textContent=""; }
+    catch(e){ note.textContent="Regjistrimi u bë, por nuk mundi të ruhet në këtë pajisje."; }
+    drawRec(i,row,note,blob);
+  };
+  mr.start();
+  const t0=Date.now();
+  row.innerHTML=`<button class="rbtn stop"><span class="dot"></span>Ndalo</button><span class="rtime">0:00</span>`;
+  const tm=setInterval(()=>{
+    const s=Math.floor((Date.now()-t0)/1000);
+    const el=row.querySelector(".rtime"); if(el) el.textContent=fmt(s);
+    if(s>=90) stop();
+  },300);
+  const stop=()=>{ clearInterval(tm); try{ if(mr.state!=="inactive") mr.stop(); }catch(e){} };
+  stopActive=stop;
+  row.querySelector(".stop").onclick=stop;
+}
+
+function drawRec(i,row,note,blob){
+  row.innerHTML="";
+  const mk=(cls,label,svg)=>{const b=document.createElement("button");b.className="rbtn "+cls;b.innerHTML=svg+"<span>"+label+"</span>";return b;};
+  if(!CAN_REC){
+    note.innerHTML="Regjistrimi punon kur faqja hapet si faqe interneti në telefon, me mikrofon të lejuar.";
+    return;
+  }
+  if(!blob){
+    const b=mk("go","Regjistro",SVG_MIC);
+    b.onclick=()=>startRec(i,row,note);
+    row.appendChild(b);
+    return;
+  }
+  const url=URL.createObjectURL(blob);
+  const audio=new Audio(url);
+  const play=mk("play","Dëgjo",SVG_PLAY);
+  play.onclick=()=>{
+    if(audio.paused){ document.querySelectorAll("audio").forEach(a=>a.pause()); audio.play().catch(()=>{}); }
+    else audio.pause();
+  };
+  audio.onplay=()=>{ play.innerHTML=SVG_PAUSE+"<span>Ndalo</span>"; play.classList.add("playing"); };
+  const reset=()=>{ play.innerHTML=SVG_PLAY+"<span>Dëgjo</span>"; play.classList.remove("playing"); };
+  audio.onpause=reset; audio.onended=()=>{ reset(); audio.currentTime=0; };
+  const again=mk("again","Regjistro prapë",SVG_MIC);
+  again.onclick=()=>{ audio.pause(); URL.revokeObjectURL(url); startRec(i,row,note); };
+  const del=mk("del","Fshij",SVG_TRASH);
+  del.onclick=async()=>{ audio.pause(); URL.revokeObjectURL(url); await recDel("q"+i); drawRec(i,row,note,null); };
+  row.append(play,again,del);
+}
+
+/* pyetje me gojë */
+function buildOral(){
+  const box=$("oralList"); box.innerHTML="";
+  ORAL.forEach((o,i)=>{
+    const d=document.createElement("div"); d.className="oral";
+    d.innerHTML=`<div class="oq">${o.q}</div><button class="mini">Përgjigjja</button>
+      <div class="oa">${o.a}</div><div class="rec"></div><div class="rnote"></div>`;
+    d.querySelector(".mini").onclick=()=>d.classList.toggle("open");
+    const row=d.querySelector(".rec"), note=d.querySelector(".rnote");
+    drawRec(i,row,note,null);
+    if(CAN_REC) recGet("q"+i).then(v=>{ if(v&&v.blob) drawRec(i,row,note,v.blob); }).catch(()=>{});
+    box.appendChild(d);
+  });
+}
+
+/* paneli i prindit */
+function buildParent(){
+  const box=$("parentList"); box.innerHTML="";
+  const keys=[...Object.keys(LESSONS),"test"];
+  let any=false;
+  keys.forEach(k=>{
+    const s=stats[k]; if(!s||!s.a) return; any=true;
+    const name = k==="test"?"Testi i madh":LESSONS[k].title;
+    const pct=Math.round(s.r/s.a*100);
+    const col = pct>=80?"#4fd19b":pct>=55?"#ffc93c":"#ff5a79";
+    const worst=Object.entries(s.w).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    const d=document.createElement("div"); d.className="prow";
+    d.innerHTML=`<div class="ph"><span>${name}</span><span style="color:${col}">${pct}%</span></div>
+      <div class="pbar"><i style="width:${pct}%;background:${col}"></i></div>
+      ${worst.length?`<div class="wrongs"><b>Përsërit:</b><br>${worst.map(w=>"• "+w[0]+" <i>("+w[1]+"×)</i>").join("<br>")}</div>`:
+        `<div class="wrongs">Pa gabime deri tani.</div>`}`;
+    box.appendChild(d);
+  });
+  if(!any){
+    const d=document.createElement("div"); d.className="prow";
+    d.innerHTML=`<div class="wrongs">Ende pa rezultate. Lëre të luajë një temë dhe këtu do të shfaqet saktësia e tij dhe pyetjet që i gabon.</div>`;
+    box.appendChild(d);
+  }
+}
+$("resetAll").onclick=()=>{ stats={}; stars=0; $("starCount").textContent=0; save(); buildParent(); };
+
+/* ruajtja e gjendjes kur faqja rifreskohet */
+try{
+  const h=self.claude?.hot;
+  h?.snapshot(()=>({stars,stats}));
+  if(h?.ready) h.ready(d=>{ if(d&&typeof d.stars==='number'){stars=d.stars;stats=d.stats||{};$("starCount").textContent=stars;} show("home"); });
+  else show("home");
+}catch(e){ show("home"); }
+</script>
+
+</div>
+</body>
+</html>
